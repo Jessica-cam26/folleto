@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Folleto Interactivo: Habilidades Directivas</title>
+  
+  <!-- Iconos de Tabler -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+
+  <style>
+    :root {
+      --color-primary: #1e3a8a;
+      --color-primary-light: #3b82f6;
+      --color-text-main: #ffffff;
+      --color-text-muted: #e2e8f0;
+      
+      --color-conceptual: #38bdf8;
+      --color-conceptual-bg: rgba(56, 189, 248, 0.15);
+      --color-tecnica: #34d399;
+      --color-tecnica-bg: rgba(52, 211, 153, 0.15);
+      --color-humana: #f472b6;
+      --color-humana-bg: rgba(244, 114, 182, 0.15);
+      --color-amber-bg: rgba(fb, 191, 36, 0.15);
+      --color-amber-text: #fbbf24;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: var(--color-text-main);
+    }
+
+    /* Contenedor del Folleto - Fondo principal de la app */
+    .brochure-container {
+      width: 100%;
+      max-width: 850px;
+      background: linear-gradient(145deg, #1e293b, #0f172a);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 20px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+      padding: 30px;
+      box-sizing: border-box;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0,0,0,0);
+      border: 0;
+    }
+
+    /* Animaciones de cambio de Diapositiva */
+    .slide {
+      display: none;
+    }
+    .slide.active {
+      display: block;
+      animation: slideIn 0.4s ease-out;
+    }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(15px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cabecera y etiquetas */
+    .header-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 25px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding-bottom: 15px;
+    }
+    .pill {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 20px;
+      margin-right: 8px;
+    }
+
+    h1 {
+      font-size: 26px;
+      color: #ffffff;
+      margin: 0 0 10px 0;
+      font-weight: 700;
+    }
+    .subtitle {
+      font-size: 15px;
+      color: var(--color-text-muted);
+      line-height: 1.6;
+      margin-bottom: 25px;
+    }
+
+    /* Grid de tarjetas con fondos de color integrados */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 16px;
+      margin-bottom: 25px;
+    }
+    .card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 20px;
+      transition: all 0.3s ease;
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      background: rgba(255, 255, 255, 0.06);
+      border-color: rgba(255, 255, 255, 0.15);
+    }
+    .card.conceptual { border-top: 4px solid var(--color-conceptual); background: rgba(56, 189, 248, 0.04); }
+    .card.tecnica { border-top: 4px solid var(--color-tecnica); background: rgba(52, 211, 153, 0.04); }
+    .card.humana { border-top: 4px solid var(--color-humana); background: rgba(244, 114, 182, 0.04); }
+
+    .icon-box {
+      width: 45px;
+      height: 45px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      margin-bottom: 12px;
+    }
+
+    /* Listas y Pasos */
+    .step-list {
+      display: grid;
+      gap: 12px;
+      margin-bottom: 25px;
+    }
+    .step-item {
+      display: flex;
+      gap: 15px;
+      align-items: flex-start;
+      background: rgba(255, 255, 255, 0.03);
+      padding: 16px;
+      border-radius: 12px;
+      border-left: 4px solid var(--color-primary-light);
+    }
+    .step-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--color-primary-light);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: bold;
+      flex-shrink: 0;
+    }
+
+    /* Matriz / Tabla con tonos oscuros legibles */
+    .table-container {
+      overflow-x: auto;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      margin-bottom: 25px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td {
+      padding: 14px 16px;
+      text-align: left;
+    }
+    th {
+      background: #1e293b;
+      color: #ffffff;
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 11px;
+      letter-spacing: 0.05em;
+      border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+    }
+    tr:nth-child(even) { background: rgba(255, 255, 255, 0.02); }
+    tr { border-bottom: 1px solid rgba(255, 255, 255, 0.05); }
+    
+    .badge-danger { background: rgba(239, 68, 68, 0.2); color: #fca5a5; padding: 4px 8px; border-radius: 6px; font-weight: 500; }
+    .badge-success { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; padding: 4px 8px; border-radius: 6px; font-weight: 500; }
+
+    /* Bloques Informativos */
+    .info-bar {
+      background: rgba(59, 130, 246, 0.1);
+      border: 1px solid rgba(59, 130, 246, 0.2);
+      padding: 15px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 13.5px;
+      color: #93c5fd;
+    }
+
+    /* Componentes del Test */
+    .opt {
+      background: rgba(255, 255, 255, 0.04);
+      border: 2px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      width: 100%;
+      text-align: left;
+      font-size: 14px;
+      color: white;
+      transition: all 0.2s ease;
+      font-family: inherit;
+    }
+    .opt:hover {
+      border-color: var(--color-primary-light);
+      background: rgba(59, 130, 246, 0.15);
+    }
+    .prog-bar {
+      height: 6px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 3px;
+      margin-bottom: 20px;
+      overflow: hidden;
+    }
+    .prog-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #3b82f6, #60a5fa);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    .result-bar {
+      height: 10px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 5px;
+      margin: 15px 0;
+      overflow: hidden;
+    }
+    .result-fill { height: 100%; transition: width 1s ease; }
+
+    /* Puntos inferiores de progreso */
+    .dot-container {
+      display: flex;
+      gap: 8px;
+    }
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.2);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .dot.on {
+      background: var(--color-primary-light);
+      transform: scale(1.3);
+    }
+
+    /* Botones de Navegación */
+    .nav-buttons {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 30px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      padding-top: 20px;
+    }
+    .btn {
+      background: var(--color-primary-light);
+      color: white;
+      border: none;
+      padding: 10px 22px;
+      font-size: 14px;
+      font-weight: 600;
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+    }
+    .btn:hover:not(:disabled) {
+      background: #60a5fa;
+      box-shadow: 0 4px 14px rgba(59, 130, 246, 0.4);
+    }
+    .btn:disabled {
+      background: rgba(255, 255, 255, 0.08);
+      color: rgba(255, 255, 255, 0.3);
+      cursor: not-allowed;
+    }
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.08);
+      color: white;
+    }
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.15);
+    }
+    .btn-action {
+      width: 100%;
+      justify-content: center;
+      background: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%);
+      padding: 14px;
+      font-size: 15px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="brochure-container">
+  <h2 class="sr-only">Folleto interactivo sobre habilidades directivas</h2>
+
+  <div class="header-meta">
+    <span id="slide-label" style="font-weight: 700; color: #60a5fa; font-size: 14px;">Diapositiva 1 de 6</span>
+    <div class="dot-container" id="dots"></div>
+  </div>
+
+  <!-- DIAPOSITIVA 1 -->
+  <div id="s1" class="slide active">
+    <div style="margin-bottom:15px">
+      <span class="pill" style="background:var(--color-conceptual-bg); color:var(--color-conceptual)">Gestión Empresarial</span>
+    </div>
+    <h1>Los 3 tipos de habilidades directivas</h1>
+    <p class="subtitle">Todo líder necesita dominar tres dimensiones fundamentales para estructurar y escalar una organización de manera sana.</p>
+    
+    <div class="grid-3">
+      <div class="card conceptual">
+        <div class="icon-box" style="background: var(--color-conceptual-bg); color: var(--color-conceptual);"><i class="ti ti-brain"></i></div>
+        <h3 style="color: var(--color-conceptual); font-size: 16px; margin: 0 0 8px 0;">Conceptuales</h3>
+        <p style="margin:0; font-size:12.5px; color: #cbd5e1;">Análisis holístico, planeación estratégica y lectura sistémica integral.</p>
+      </div>
+      <div class="card tecnica">
+        <div class="icon-box" style="background: var(--color-tecnica-bg); color: var(--color-tecnica);"><i class="ti ti-tools"></i></div>
+        <h3 style="color: var(--color-tecnica); font-size: 16px; margin: 0 0 8px 0;">Técnicas</h3>
+        <p style="margin:0; font-size:12.5px; color: #cbd5e1;">Dominio de herramientas específicas, metodologías y optimización de procesos operativos.</p>
+      </div>
+      <div class="card humana">
+        <div class="icon-box" style="background: var(--color-humana-bg); color: var(--color-humana);"><i class="ti ti-users"></i></div>
+        <h3 style="color: var(--color-humana); font-size: 16px; margin: 0 0 8px 0;">Humanas</h3>
+        <p style="margin:0; font-size:12.5px; color: #cbd5e1;">Liderazgo asertivo, cohesión de equipos, empatía e inteligencia emocional.</p>
+      </div>
+    </div>
+    
+    <div class="info-bar">
+      <i class="ti ti-info-circle" style="font-size: 18px;"></i>
+      <span>Robert Katz identificó que a mayor nivel de responsabilidad jerárquica en una empresa, el peso de las competencias <strong>conceptuales</strong> se vuelve crítico.</span>
+    </div>
+  </div>
+
+  <!-- DIAPOSITIVA 2 -->
+  <div id="s2" class="slide">
+    <span class="pill" style="background:var(--color-conceptual-bg); color:var(--color-conceptual)">Enfoque Analítico</span>
+    <h1>¿Qué es la habilidad conceptual?</h1>
+    <p class="subtitle">La capacidad de entender la corporación como una sola entidad conectada, anticipando cómo un cambio operativo impacta las finanzas globales.</p>
+    
+    <div class="step-list">
+      <div class="step-item">
+        <div class="step-num">1</div>
+        <div><h3 style="margin:0 0 4px 0; font-size:15px;">Pensamiento Sistémico</h3><p style="margin:0; font-size:12.5px; color:#cbd5e1;">Interconectar departamentos. Entender el flujo de datos e inventarios sin aislar áreas.</p></div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">2</div>
+        <div><h3 style="margin:0 0 4px 0; font-size:15px;">Visión de Escenarios</h3><p style="margin:0; font-size:12.5px; color:#cbd5e1;">Mapear el mercado a mediano y largo plazo para diversificar riesgos antes de que ocurran.</p></div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">3</div>
+        <div><h3 style="margin:0 0 4px 0; font-size:15px;">Resolución Estructural</h3><p style="margin:0; font-size:12.5px; color:#cbd5e1;">Atacar problemas complejos desde su origen sistémico, evitando parches superficiales.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DIAPOSITIVA 3 -->
+  <div id="s3" class="slide">
+    <span class="pill" style="background:var(--color-conceptual-bg); color:var(--color-conceptual)">Matriz de Impacto</span>
+    <h1>Mitigación de errores de gestión</h1>
+    <p class="subtitle">Comparativa de respuestas ante incidentes críticos según el nivel de madurez conceptual directiva.</p>
+    
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Caso de Estudio</th>
+            <th>Enfoque Reactivo (Sin Visión)</th>
+            <th>Enfoque Conceptual (Sistémico)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Fugas en el margen neto</strong></td>
+            <td><span class="badge-danger">Recortar presupuestos al azar</span></td>
+            <td><span class="badge-success">Auditar procesos e interconexión de costos</span></td>
+          </tr>
+          <tr>
+            <td><strong>Lanzamientos de Software/Productos</strong></td>
+            <td><span class="badge-danger">Guiarse solo por intuición inmediata</span></td>
+            <td><span class="badge-success">Evaluar escalabilidad de infraestructura</span></td>
+          </tr>
+          <tr>
+            <td><strong>Cuellos de botella operativos</strong></td>
+            <td><span class="badge-danger">Forzar horas extra de urgencia</span></td>
+            <td><span class="badge-success">Rediseñar flujos de control y automatizar</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- DIAPOSITIVA 4 -->
+  <div id="s4" class="slide">
+    <span class="pill" style="background:var(--color-tecnica-bg); color:var(--color-tecnica)">Métrica de Éxito</span>
+    <h1>Amazon: Arquitectura Conceptual Eficiente</h1>
+    <p class="subtitle">Cómo estructurar un crecimiento exponencial basándose en pilares analíticos cruzados.</p>
+    
+    <div class="grid-3" style="grid-template-columns: 1fr;">
+      <div class="card" style="display: flex; gap: 15px; align-items: center;">
+        <div class="icon-box" style="background: rgba(52, 211, 153, 0.1); color: var(--color-tecnica); margin:0;"><i class="ti ti-chart-dots"></i></div>
+        <div>
+          <h3 style="margin:0 0 4px 0; font-size:15px;">Ecosistemas Conectados</h3>
+          <p style="margin:0; font-size:12.5px; color:#cbd5e1;">Amazon Web Services (AWS) nació para resolver la necesidad técnica interna de la tienda y terminó convirtiéndose en su división más rentable.</p>
+        </div>
+      </div>
+      <div class="card" style="display: flex; gap: 15px; align-items: center;">
+        <div class="icon-box" style="background: rgba(52, 211, 153, 0.1); color: var(--color-tecnica); margin:0;"><i class="ti ti-replace"></i></div>
+        <div>
+          <h3 style="margin:0 0 4px 0; font-size:15px;">Eliminación de Procesos Planos</h3>
+          <p style="margin:0; font-size:12.5px; color:#cbd5e1;">La directiva prohibió las diapositivas estáticas, obligando a construir textos lógicos explicativos que aseguran que las ideas tengan coherencia profunda.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DIAPOSITIVA 5 -->
+  <div id="s5" class="slide">
+    <span class="pill" style="background:var(--color-amber-bg); color:var(--color-amber-text)">Autodiagnóstico</span>
+    <h1>Mide tu visión estratégica</h1>
+    <p class="subtitle">Responde el test para desbloquear la ruta metodológica final.</p>
+    
+    <div id="quiz-container"></div>
+    <div id="quiz-result" style="display:none"></div>
+  </div>
+
+  <!-- DIAPOSITIVA 6 -->
+  <div id="s6" class="slide">
+    <span class="pill" style="background:var(--color-humana-bg); color:var(--color-humana)">Plan de Crecimiento</span>
+    <h1>Línea de mejora metodológica</h1>
+    <p class="subtitle">Acciones estructuradas para robustecer el análisis de arquitectura organizativa.</p>
+    
+    <div class="grid-3" style="grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap:12px;">
+      <div class="card" style="border-left: 4px solid var(--color-conceptual);">
+        <h3 style="color: var(--color-conceptual); font-size:15px; margin:0 0 5px 0;"><i class="ti ti-git-merge"></i> Raíz Causa Estructural</h3>
+        <p style="margin:0; font-size:12px; color:#cbd5e1;">Implementar diagramas relacionales detallados para rastrear el origen técnico de fallas operativas recurrentes.</p>
+      </div>
+      <div class="card" style="border-left: 4px solid var(--color-tecnica);">
+        <h3 style="color: var(--color-tecnica); font-size:15px; margin:0 0 5px 0;"><i class="ti ti-adjustments-horizontal"></i> Flujos Multifuncionales</h3>
+        <p style="margin:0; font-size:12px; color:#cbd5e1;">Mapear cómo viajan los entregables de un área a otra para remover fricciones y automatizar controles.</p>
+      </div>
+    </div>
+
+    <!-- Botón que entrega lo que el usuario necesita -->
+    <button class="btn btn-action" style="margin-top: 20px;" onclick="descargarRecursoEstrategico()">
+      Quiero profundizar en esto <i class="ti ti-arrow-up-right"></i>
+    </button>
+  </div>
+
+  <!-- NAVEGACIÓN INFERIOR -->
+  <div class="nav-buttons">
+    <button id="btn-prev" class="btn btn-secondary" onclick="changeSlide(-1)" disabled>
+      <i class="ti ti-arrow-left"></i> Anterior
+    </button>
+    <button id="btn-next" class="btn" onclick="changeSlide(1)">
+      Siguiente <i class="ti ti-arrow-right"></i>
+    </button>
+  </div>
+</div>
+  </div>
+</div>
+
+<script>
+const questions = [
+  {q:"Cuando ocurre una falla operativa en tu entorno, ¿cómo actúas?",opts:["La soluciono al instante para salir del paso.","Busco si afectó directamente a otra tarea vecina.","Analizo el flujo de fondo para corregir la debilidad estructural.","Espero instrucciones claras sobre cómo proceder."],scores:[0,1,2,0]},
+  {q:"¿Con qué nivel de anticipación planificas tus actividades y metas?",opts:["Día a día o semana en curso.","Metas mensuales definidas.","Estrategias consolidadas a mediano y largo plazo.","Sigo la planeación impuesta por la rutina."],scores:[0,1,2,0]},
+  {q:"Al diseñar una solución técnica o de control, ¿qué priorizas?",opts:["Que sea rápida y económica de implementar ya.","Que cubra los requisitos del área solicitante.","Que se integre perfectamente con los demás sistemas y automatizaciones.","Que use metodologías estándar sin cambios profundos."],scores:[0,1,2,1]},
+  {q:"¿Qué tanto sigues las dinámicas globales de tu sector o nuevas metodologías?",opts:["Rara vez, me enfoco en mis labores del día.","Cuando veo noticias relevantes de pasada.","Constantemente para evaluar adaptaciones estratégicas en mi entorno.","Solo si me asignan una capacitación obligatoria."],scores:[0,1,2,0]},
+  {q:"Frente a una decisión ambigua con datos incompletos, ¿cuál es tu postura?",opts:["Me paralizo o postergo la decisión.","Decido basándome únicamente en la intuición del momento.","Mapeo riesgos, evalúo impactos cruzados y avanzo con criterio firme.","Trato de trasladar la responsabilidad de la elección."],scores:[0,1,2,0]}
+];
+
+let current = 0, quizAnswers = [], quizDone = false;
+const totalSlides = 6;
+
+function renderDots(){
+  const c = document.getElementById('dots'); c.innerHTML = '';
+  for(let i=0; i<totalSlides; i++){
+    const d = document.createElement('div');
+    d.className = 'dot' + (i === current ? ' on' : '');
+    d.onclick = () => { if(i === 5 && !quizDone) return; goTo(i); };
+    c.appendChild(d);
+  }
+}
+
+function goTo(n){
+  document.getElementById('s'+(current+1)).classList.remove('active');
+  current = n;
+  document.getElementById('s'+(current+1)).classList.add('active');
+  document.getElementById('slide-label').textContent = 'Diapositiva ' + (current+1) + ' de ' + totalSlides;
+  
+  document.getElementById('btn-prev').disabled = current === 0;
+  document.getElementById('btn-next').disabled = (current === 4 && !quizDone) || current === totalSlides - 1;
+  
+  renderDots();
+  if(current === 4 && !quizDone) renderQuiz();
+}
+
+function changeSlide(d){
+  const n = current + d;
+  if(n >= 0 && n < totalSlides) goTo(n);
+}
+
+function renderQuiz(){
+  const c = document.getElementById('quiz-container'); c.innerHTML = '';
+  const done = quizAnswers.length;
+  if(done >= questions.length){ showResult(); return; }
+  
+  const q = questions[done];
+  const prog = document.createElement('div');
+  prog.className = 'prog-bar';
+  prog.innerHTML = `<div class="prog-fill" style="width:${Math.round(done/questions.length*100)}%"></div>`;
+  c.appendChild(prog);
+  
+  const ql = document.createElement('p');
+  ql.style.cssText = 'font-size:14.5px; font-weight:600; color:#60a5fa; margin-bottom:15px;';
+  ql.textContent = `${done+1}. ${q.q}`;
+  c.appendChild(ql);
+  
+  q.opts.forEach((opt, i) => {
+    const b = document.createElement('button'); b.className = 'opt'; b.innerHTML = opt;
+    b.onclick = () => { quizAnswers.push(q.scores[i]); renderQuiz(); };
+    c.appendChild(b);
+  });
+}
+
+function showResult(){
+  quizDone = true;
+  const total = quizAnswers.reduce((a,b) => a+b, 0);
+  const max = questions.length * 2;
+  const pct = Math.round(total/max * 100);
+  let level, color, border, msg;
+  
+  if(pct >= 75){ level = 'Líder Sistémico'; color = '#34d399'; border = 'rgba(52, 211, 153, 0.4)'; msg = '¡Visión de conjunto excepcional! Sabes interconectar procesos y anticipar impactos colaterales de manera natural.'; }
+  else if(pct >= 45){ level = 'Analista Analítico'; color = '#fbbf24'; border = 'rgba(251, 191, 36, 0.4)'; msg = 'Nivel equilibrado. Tienes un buen entendimiento operativo, pero puedes retar más tus habilidades planeando a largo plazo.'; }
+  else { level = 'Especialista Focalizado'; color = '#f87171'; border = 'rgba(248, 113, 113, 0.4)'; msg = 'Tu enfoque suele concentrarse en la urgencia inmediata. Necesitas ejercitar el mapeo global de sistemas.'; }
+
+  document.getElementById('quiz-container').innerHTML = '';
+  const r = document.getElementById('quiz-result'); r.style.display = 'block';
+  r.innerHTML = `
+    <div class="card" style="border: 1px solid ${color}; background: rgba(255,255,255,0.02); padding: 20px; border-radius: 12px;">
+      <div style="display:flex; justify-content:space-between; margin-bottom:10px; font-weight:bold; color: ${color};">
+        <span>Resultado Diagnóstico:</span>
+        <span class="pill" style="background:${color}; color:#0f172a; padding: 2px 10px; border-radius:10px;">${level}</span>
+      </div>
+      <div class="result-bar"><div class="result-fill" style="width:${pct}%; background:${color}"></div></div>
+      <h3 style="margin: 10px 0 5px 0; color: white; font-size: 15px;">Puntuación de Enfoque: ${pct}%</h3>
+      <p style="margin:0; color: #cbd5e1; font-size: 13px; line-height:1.5;">${msg}</p>
+    </div>
+  `;
+  document.getElementById('btn-next').disabled = false;
+}
+
+// FUNCIÓN DE ACCIÓN: Descarga dinámica del plan estratégico que necesita
+function descargarRecursoEstrategico() {
+  const contenido = `===================================================================
+PLAN DE ACCIÓN EN HABILIDADES CONCEPTUALES Y DIRECCIÓN SISTÉMICA
+===================================================================
+
+Este documento es una plantilla de trabajo directo para pasar del análisis teórico
+a la optimización estructural de procesos en tu entorno.
+
+1. DIAGNÓSTICO DE CAUSA RAÍZ (Técnica de los 5 "¿Por qué?"):
+-------------------------------------------------------------------
+Cuando detectes un cuello de botella, error repetitivo o fuga en el proceso:
+   * Síntoma visible (¿Qué pasó?): _________________________________
+   * ¿Por qué ocurrió? (1): _______________________________________
+   * ¿Por qué? (2): _______________________________________________
+   * ¿Por qué? (3): _______________________________________________
+   * ¿Por qué? (4): _______________________________________________
+   * ¿Por qué de fondo? (5 - Causa Estructural): ____________________
+
+2. MAPEO DE IMPACTO MULTIFUNCIONAL (Interconexión):
+-------------------------------------------------------------------
+Antes de implementar un cambio o lanzar una solución técnica, responde:
+   A) ¿Qué otras áreas o bases de datos consumen este entregable?
+      R/ ___________________________________________________________
+   B) ¿Cómo se altera el margen de tiempo o costo del paso siguiente?
+      R/ ___________________________________________________________
+   C) ¿Qué métrica global de la organización se busca impactar?
+      R/ ___________________________________________________________
+
+3. PLANIFICACIÓN DE ESCENARIOS Y RESILIENCIA:
+-------------------------------------------------------------------
+Proyecta tu entorno actual a 12 meses:
+   * Escenario Pesimista (Falla de insumos o canales):
+     Acción preventiva: ___________________________________________
+   * Escenario Óptimo (Crecimiento súbito del flujo):
+     Estrategia de escalabilidad: _________________________________
+
+Documento de apoyo para la optimización y la visión directiva integral.`;
+
+  const blob = new Blob([contenido], { type: 'text/plain;charset=utf-8' });
+  const enlace = document.createElement('a');
+  enlace.href = URL.createObjectURL(blob);
+  enlace.download = 'Plan_Accion_Habilidades_Conceptuales.txt';
+  document.body.appendChild(enlace);
+  enlace.click();
+  document.body.removeChild(enlace);
+}
+
+renderDots();
+</script>
+
+</body>
+</html>
